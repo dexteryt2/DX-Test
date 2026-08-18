@@ -1,0 +1,25 @@
+"$schema" = "https://railway.com/railway.schema.json"
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+# Overrides the image's ENTRYPOINT for Railway deployments only. Docker,
+# docker-compose, and VPS/systemd deployments never read this file, so they
+# keep using the Dockerfile's default ENTRYPOINT (/app/DockerEntrypoint.sh)
+# unmodified.
+startCommand = "/bin/sh /app/railway-entrypoint.sh"
+
+# Intentionally no healthcheckPath here. Railway's healthcheck prober only
+# consults a $PORT it manages itself (dashboard/CLI Variable) -- it does NOT
+# read a $PORT baked into the image via Dockerfile ENV, and railway.toml/json
+# has no way to declare Variables. Since this panel's port is fixed (2053) by
+# design rather than dynamic, requiring a healthcheck would mean every fork/
+# deploy of this repo needs a manual "PORT=2053" Variable added by hand before
+# it goes live. Omitting healthcheckPath instead makes Railway just wait for
+# the container to start (no crash) before marking the deploy live -- fully
+# automatic for anyone who deploys this repo, no dashboard steps required.
+
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3
